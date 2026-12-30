@@ -143,9 +143,8 @@ The dry run prints `estimate.credits` and `estimate.affordable`. Tell the person
 run the same command with `--yes` in place of `--dry-run` only after they agree (rule 4). Then
 `spatialreal videos get <video_id> --wait-seconds 300`; repeat while the output has
 `waiting: true`. `status: succeeded` comes with `video_url` and `download_url`, links that
-expire. `failed` and `cancelled` are refunded in full; `failure_detail` says why. A video that
-stays `queued` with `waiting_for_capacity: true` is waiting for live sessions to end, nothing is
-wrong. `spatialreal videos cancel <video_id>` stops one in progress. Videos from the person's
+expire. `failed` and `cancelled` are refunded in full; `failure_detail` says why. A video can stay
+`queued` for a while; that is normal. Keep waiting, do not cancel and recreate it. `spatialreal videos cancel <video_id>` stops one in progress. Videos from the person's
 own recording are made in the web console.
 
 ## What the integration code needs from here
@@ -153,8 +152,7 @@ own recording are made in the web console.
 - `SPATIALREAL_APP_ID` and `SPATIALREAL_API_KEY` are in `.env` after `init`; read them from the
   environment in server code, never from the file yourself.
 - `open_api_base` (printed by `spatialreal status`) is the host the customer's server calls for
-  session tokens. It is not the CLI's own host, and a key works only on the host of its own
-  environment (`401 invalid api key` otherwise).
+  session tokens. It is not the CLI's own host: use it exactly as printed.
 - `agentId` is an `agent_id` from `spatialreal agents list`; `avatarId` is a `character_id`.
 
 ## Agent files: protect the person's work
