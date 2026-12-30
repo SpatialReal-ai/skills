@@ -15,7 +15,7 @@ Install them once, then ask your assistant in plain words:
 | Skill | What your assistant learns |
 | --- | --- |
 | [`spatialreal`](skills/spatialreal/SKILL.md) | Putting an avatar or a voice agent into a **Web, iOS or Android** app: which kind of session to use, the server endpoint that issues session tokens, the SDK code for each platform, what to check before shipping, and where each topic is in the documentation |
-| [`spatialreal-cli`](skills/spatialreal-cli/SKILL.md) | Managing the account from the terminal with the `spatialreal` command: signing in, linking a project and getting an API key, generating an agent from a description, editing agents as files, avatars, embed links, webhooks, usage and billing |
+| [`spatialreal-cli`](skills/spatialreal-cli/SKILL.md) | Managing the account from the terminal with the `spatialreal` command: signing in, linking a project and getting an API key, generating an agent from a description, editing agents as files, workspaces, avatars, videos, embed links, webhooks, usage and billing |
 
 They follow the open [Agent Skills](https://agentskills.io) format (`SKILL.md`), so they work in
 any assistant that supports it.

@@ -152,8 +152,7 @@ Page, with a complete screen for each platform: `agent/reach/your-own-app`.
   new token and start again with it.
 - `send()` failing with `backpressure`: more than 60 seconds of audio is queued; send the chunk
   again once playback has caught up.
-- `401 invalid api key` from the token endpoint: the key is wrong, revoked, or belongs to
-  another environment than the host called.
+- `401 invalid api key` from the token endpoint: the key is wrong or revoked.
 
 An agent can also be shown with no code at all: an embed link is a public page or an iframe
 for the customer's site. Page: `agent/reach/page-and-embed`.
