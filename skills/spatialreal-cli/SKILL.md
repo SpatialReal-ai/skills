@@ -1,6 +1,6 @@
 ---
 name: spatialreal-cli
-description: Manage a SpatialReal account with the spatialreal command-line tool. Use when the user wants to log in, link a project and get an API key, create, generate or edit a SpatialReal agent, list avatars, publish an agent with an embed link, set a webhook, check usage or billing, or fix an error the spatialreal command printed.
+description: Manage a SpatialReal account with the spatialreal command-line tool. Use when the user wants to log in, link a project and get an API key, create, generate or edit a SpatialReal agent, list avatars, make a video of an avatar saying a text, publish an agent with an embed link, set a webhook, check usage or billing, or fix an error the spatialreal command printed.
 ---
 
 <!-- spatialreal-cli skill -->
@@ -8,7 +8,8 @@ description: Manage a SpatialReal account with the spatialreal command-line tool
 # SpatialReal CLI
 
 `spatialreal` manages a SpatialReal account from the terminal: apps and API keys, agents and
-their definition files, avatars, embed links, knowledge documents, webhooks, usage and billing.
+their definition files, avatars, videos, embed links, knowledge documents, webhooks, usage and
+billing.
 It is built for coding assistants: JSON output when piped, an error `code` with a `hint`, and
 never a prompt. The web console is https://app.spatialreal.ai.
 
@@ -54,6 +55,13 @@ spatialreal init --app <app_id>      # or: --create-app "My app"
 spatialreal status
 ```
 
+A login acts in one workspace (the person's personal one unless they chose another when
+approving). If the app or agent they mean is missing from the lists, it is probably in another
+workspace: `spatialreal workspace list` shows them all with `current` on the active one, and
+`spatialreal workspace switch <workspace_id>` moves the login. Ask before switching: it changes
+what every later command acts on, in every directory, and a directory linked with `init` still
+points at the app of the workspace it was linked in.
+
 The code that shows an avatar or an agent in the customer's app (token endpoint, SDK, page) is
 in the `spatialreal` skill, installed next to this one.
 This skill covers the account: what the CLI creates, lists and changes.
@@ -81,9 +89,8 @@ person to run the `git rm --cached` it names.
 
    Output with `turn: in_progress` means it is still working: run
    `spatialreal agents generate status --wait-seconds 60` until `turn` is `complete`, and send
-   nothing meanwhile. Never answer the engine's questions yourself; they are for the person. Or start from a
-   template: `spatialreal agents templates list`, then
-   `spatialreal agents create --from-template <template_id> --name "Support"`.
+   nothing meanwhile. Never answer the engine's questions yourself; they are for the person. Or copy
+   an agent the person already has: `spatialreal agents copy <agent_id> --name "Support"`.
 2. Shape it as a file (details: `spatialreal docs show agent-files`):
 
    ```bash
@@ -95,7 +102,9 @@ person to run the `git rm --cached` it names.
    spatialreal agents push <name>
    ```
 
-   The avatar is set in the web console or through `agents create --from-template`.
+   The avatar is in the file too: `runtime_config.avatarConfig.presetId` is a `character_id`
+   from `spatialreal avatars list` or `spatialreal avatars list --public`. Change it and push
+   to give the agent another avatar; one the account may not use is refused.
 3. Choose how users reach it:
    - **No code**: an embed link (`spatialreal docs show agent/reach/page-and-embed`):
      `spatialreal embed-links create --agent <agent_id> --mode standalone --published true`
@@ -119,6 +128,25 @@ person to run the `git rm --cached` it names.
 person's own). The SDK's `avatarId` is the row's `character_id`. New avatars are created in the
 web console; the CLI shows their progress (`spatialreal avatars applies list`,
 `spatialreal avatars tasks list`) and can rename, copy or delete one the person owns.
+
+## Videos
+
+An mp4 of an avatar saying a text, made offline (no session, no code). It spends credits:
+
+```bash
+spatialreal videos options            # price per minute, limits, aspects, resolutions, tts_providers
+spatialreal agents options            # voices: tts_voices[].voice_id (gemini, openai: native_voices[].name)
+spatialreal videos create --avatar <character_id> --text "<what to say>" --tts-provider <provider> --voice-id <voice_id> --aspect landscape --resolution 720p --dry-run
+```
+
+The dry run prints `estimate.credits` and `estimate.affordable`. Tell the person the cost, and
+run the same command with `--yes` in place of `--dry-run` only after they agree (rule 4). Then
+`spatialreal videos get <video_id> --wait-seconds 300`; repeat while the output has
+`waiting: true`. `status: succeeded` comes with `video_url` and `download_url`, links that
+expire. `failed` and `cancelled` are refunded in full; `failure_detail` says why. A video that
+stays `queued` with `waiting_for_capacity: true` is waiting for live sessions to end, nothing is
+wrong. `spatialreal videos cancel <video_id>` stops one in progress. Videos from the person's
+own recording are made in the web console.
 
 ## What the integration code needs from here
 
